@@ -298,7 +298,7 @@ void* MemoryBlocks::mergeAux(Meta *memory, size_t size){
 }
 void* MemoryBlocks::merge(Meta *memory, size_t size) {
     int smallestOrder = smallestOrderFits(memory->size+ sizeof(Meta));
-    if(maxOrder(smallestOrder,memory->order)<size)
+    if(maxOrder(smallestOrder,memory->order) < size + sizeof(Meta))
         return nullptr;
 
     return mergeAux(memory,size);
@@ -407,6 +407,8 @@ void mergeAdjacentFreeBlocks(){
         {
             if(memory->order + 1 == memory->next->order) {
                 alloc.mergeTwoBlocks(memory, i);
+                memory = alloc.array[i];
+                continue;
             }
             memory = memory->next;
         }
@@ -452,6 +454,7 @@ void* srealloc(void* oldp, size_t size) {
         if (memory->size >= size) {
             return oldp;
         }
+        size_t oldSize = memory->size;
         newp = alloc.merge(memory, size);
         if (newp != nullptr) {
             newp = (char*)newp + sizeof(Meta);
@@ -462,7 +465,7 @@ void* srealloc(void* oldp, size_t size) {
                 return nullptr;
             }
         }
-        memmove(newp, oldp, memory->size);
+        memmove(newp, oldp, oldSize);
         if (isMerged) {
             sfree(oldp);
         }

@@ -14,6 +14,3 @@ Each file is a separate implementation with no `main`, so compile one and link i
 g++ -std=c++11 -c malloc_3.cpp
 g++ your_program.cpp malloc_3.o -o your_program
 ```
-
-## Known issues
-- In `malloc_3.cpp`, `srealloc` can crash or corrupt data under repeated use.
